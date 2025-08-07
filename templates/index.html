@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Verificar ONUs Offline</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --laranja: #Ff861b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(to bottom, rgb(70, 70, 70), rgb(0, 0, 0));
+      font-family: "Montserrat", sans-serif;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 50px;
+    }
+
+    h2 {
+      font-family: "Orbitron", sans-serif;
+      font-size: 32px;
+      font-weight: 400;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    label {
+      font-weight: bold;
+      color: var(--laranja);
+    }
+
+    select, input[type="text"] {
+      appearance: none;
+      background-color: rgb(64, 64, 64);
+      color: white;
+      border: 2px solid var(--laranja);
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 14px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 600;
+      width: 220px;
+    }
+
+    select:focus, input[type="text"]:focus {
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(to right, #ff6600, #ff9900);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      font-family: "Montserrat", sans-serif;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #333;
+      color: #ff9900;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  color: orange;
+}
+
+    .titulo-secao {
+      color: #FFD700;
+      font-weight: bold;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      width: 1000px;
+      height: 220px;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    pre.saida-formatada {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      color: orange;
+      white-space: pre;
+      text-align: left;
+    }
+
+    .borda-raio {
+      padding: 10px 20px;
+      color: orange;
+      font-size: 16px;
+      border: 4px solid;
+      border-radius: 15px;
+      background: #111;
+      border-image: linear-gradient(90deg, #ff9900, #ff6600, #ff3300) 1;
+      animation: raioCorrendo 3s linear infinite;
+    }
+
+    @keyframes raioCorrendo {
+      0% {
+        border-image-source: linear-gradient(90deg, #ff9900, #ff6600, #ff3300);
+      }
+      50% {
+        border-image-source: linear-gradient(180deg, #ff9900, #ff6600, #ff3300);
+      }
+      100% {
+        border-image-source: linear-gradient(270deg, #ff9900, #ff6600, #ff3300);
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Verificando ONU´s Offline</h2>
+
+  <form id="formulario" class="borda-raio">
+    <label for="olt">Selecionar OLT:</label>
+    <select id="olt" name="olt" required>
+      <option value="" disabled selected>Escolha uma OLT</option>
+      <option value="samambaia">OLT-SAMAMBAIA</option>
+      <option value="gloria">OLT-GLÓRIA</option>
+      <option value="mirim">OLT-MIRIM</option>
+      <option value="cpd">OLT-CPD</option>
+      <option value="boqueirao">OLT-BOQUEIRAO</option>
+    </select>
+
+    <label for="porta">Porta GPON:</label>
+    <input type="text" id="porta" name="porta" value="0/1/3" required />
+
+    <button type="submit">Consultar</button>
+  </form>
+
+  <!-- Resultado será injetado aqui -->
+  <div id="resultado" class="borda-raio"></div>
+
+  <script>
+    document.getElementById('formulario').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const olt = document.getElementById('olt').value;
+      const porta = document.getElementById('porta').value;
+
+      const resultadoDiv = document.getElementById('resultado');
+      resultadoDiv.classList.add('carregando');
+      resultadoDiv.innerText = 'Consultando...';
+
+
+      try {
+        const res = await fetch('/verificar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ olt, porta })
+        });
+
+        const dados = await res.text();
+        resultadoDiv.classList.remove('carregando');
+        resultadoDiv.innerHTML = '<pre class="saida-formatada">' + dados + '</pre>';
+
+      } catch (err) {
+        document.getElementById('resultado').innerText = 'Erro ao consultar: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
